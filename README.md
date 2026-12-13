@@ -7,20 +7,26 @@ _depends on stable v16.8.1~_
 ![version](https://img.shields.io/npm/v/react-use-localstorage.svg?style=flat-square)
 ![size](https://img.shields.io/bundlephobia/min/react-use-localstorage.svg?style=flat-square)
 ![minzippedsize](https://img.shields.io/bundlephobia/minzip/react-use-localstorage.svg?style=flat-square)
+[![CI](https://github.com/dance2die/react-use-localstorage/actions/workflows/ci.yml/badge.svg)](https://github.com/dance2die/react-use-localstorage/actions/workflows/ci.yml)
 
-Access [Local Storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) using [React hooks](https://reactjs.org/docs/hooks-intro.html).
+Access [Local Storage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) using [React hooks](https://react.dev/reference/react/hooks).
 
 Fork it on CodeSandbox  
 [![Edit usestate-useeffect](https://codesandbox.io/static/img/play-codesandbox.svg)](https://codesandbox.io/s/09xj95vxl)
 
+## Installation
+
+```bash
+npm install react-use-localstorage
+# or
+bun add react-use-localstorage
+```
+
 ## How to use it
 
 ```javascript
-import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import useLocalStorage from 'react-use-localstorage';
-
-import './styles.css';
 
 function App() {
   const [item, setItem] = useLocalStorage('name', 'Initial Value');
@@ -44,7 +50,13 @@ function App() {
 }
 
 const rootElement = document.getElementById('root');
-ReactDOM.render(<App />, rootElement);
+createRoot(rootElement).render(<App />);
+```
+
+For CommonJS consumers using `require()`:
+
+```js
+const { default: useLocalStorage } = require('react-use-localstorage');
 ```
 
 ### Note for SSR (server-side rendering)
@@ -53,7 +65,7 @@ If you are using Gatsby or other SSR frameworks, such as Next.js, refer to [this
 
 You need to make sure that `window` is available.
 
-```js
+```ts
 const useSsrLocalStorage = (
   key: string,
   initial: string
@@ -68,10 +80,28 @@ const useSsrLocalStorage = (
 
 ![demo](https://github.com/dance2die/react-use-localstorage/raw/master/react-use-localstorage.gif)
 
+## Development
+
+Prerequisites: [Bun](https://bun.sh/)
+
+- `bun install` — Install dev dependencies (`bun.lock`)
+- `bun run check` — Run Biome lint and format checks
+- `bun run typecheck` — Type-check source and unit tests with TypeScript 7
+- `bun run test` — Run unit tests (`bun test`)
+- `bun run build` — Build ESM (`dist/index.js`), CJS (`dist/index.cjs`), and type declarations (`dist/index.d.ts`, `dist/index.d.cts`)
+- `bun run test:dist` — Verify built ESM/CJS exports and `nodenext` consumer types
+
 ## Changelog
 
 <details>
 <summary><b>Expand Changelog</b></summary>
+
+4.0.0
+
+- **Breaking packaging changes:** Dropped legacy `umd:main` bundle and ES5 target (now ES2022); added dual ESM (`dist/index.js`, `dist/index.d.ts`) and CommonJS (`dist/index.cjs`, `dist/index.d.cts`) `exports` map (fixing `main` previously pointing to `.esm.js`).
+- **Hook fixes & behavior:** Preserved empty string `""` values via nullish coalescing (`??`), fixed stale `key`/`initialValue` closures in the `storage` listener, added cross-tab `localStorage.clear()` (`event.key === null`) handling, ignored non-`localStorage` (`sessionStorage`) storage events, wrote `localStorage` before updating React state inside a key-memoized `setItem`, and emitted `import type { Dispatch }` for TS 3.8+ declaration compatibility.
+- **Runtime API unchanged:** `useLocalStorage(key, initialValue)` signature, zero runtime dependencies, and `peerDependencies: { "react": ">=16.8.1" }` remain unchanged.
+- **Tooling & CI:** Migrated dev toolchain from `tsdx` / Yarn v1 / Prettier / Husky to Bun (`bun.lock`, `bun build`, `bun test`), TypeScript 7, Biome, `happy-dom`, and `@testing-library/react`; added GitHub Actions CI and grouped Dependabot updates.
 
 3.4.0
 
@@ -96,7 +126,6 @@ Decided to go with @TheAifam5 the following breaking change as the type is deriv
 
 - Breadking change: `setIteme` type is changed from `(item: string) => void` () to `React.Dispatch<string>`
 - Updated infrastructure by @TheAifam5 🙏 in [PR #13](https://github.com/dance2die/react-use-localstorage/pull/13)
-
   - Dropped babel in favor of `tsc` + `uglifyjs`
   - Replaced npm with yarn
   - Added husky for pre-commit git hooks
