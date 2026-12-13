@@ -1,5 +1,6 @@
 {
   "include": ["src", "test"],
+  "exclude": ["test/dist"],
   "compilerOptions": {
     "target": "es2022",
     "module": "esnext",

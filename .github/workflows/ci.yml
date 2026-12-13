@@ -31,7 +31,10 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: Verify built package (ESM, CJS, types)
+        run: bun run test:dist
+
       - name: Smoke test ESM and CJS outputs in Node
         run: |
-          node --input-type=module -e "import useLocalStorage from './dist/index.js'; if (typeof useLocalStorage !== 'function') process.exit(1);"
-          node -e "const mod = require('./dist/index.cjs'); if (typeof mod.default !== 'function') process.exit(1);"
+          node --input-type=module -e "import useLocalStorage from 'react-use-localstorage'; if (typeof useLocalStorage !== 'function') process.exit(1);"
+          node -e "const mod = require('react-use-localstorage'); if (typeof mod.default !== 'function') process.exit(1);"

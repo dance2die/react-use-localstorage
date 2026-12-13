@@ -36,11 +36,12 @@
     "build:cjs": "bun build src/index.ts --format=cjs --target=browser --external=react --sourcemap=linked --outdir=dist --entry-naming=[name].cjs",
     "build:types": "bunx tsc -p tsconfig.build.json && bun -e \"require('node:fs').copyFileSync('dist/index.d.ts', 'dist/index.d.cts')\"",
     "dev": "bun build src/index.ts --format=esm --target=browser --external=react --sourcemap=linked --outdir=dist --watch",
-    "test": "bun test",
+    "test": "bun test test/index.test.ts",
+    "test:dist": "bun test test/dist/runtime.test.ts && bunx tsc -p tsconfig.verify.json",
     "typecheck": "bunx tsc --noEmit",
     "check": "bunx biome check .",
     "format": "bunx biome check --write .",
-    "prepublishOnly": "bun run check && bun run typecheck && bun run test && bun run build"
+    "prepublishOnly": "bun run check && bun run typecheck && bun run test && bun run build && bun run test:dist"
   },
   "keywords": [
     "localStorage",
