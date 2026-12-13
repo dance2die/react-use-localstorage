@@ -1,0 +1,12 @@
+{
+  "include": ["./esm.mts", "./cjs.cts"],
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": false,
+    "types": []
+  }
+}

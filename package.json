@@ -16,7 +16,7 @@
   ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/index.d.cts",
   "exports": {
     ".": {
       "import": {
@@ -26,18 +26,21 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
-      }
-    }
+      },
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "bun run build:clean && bun run build:esm && bun run build:cjs && bun run build:types",
+    "build": "bun run build:clean && bun run build:esm && bun run build:cjs && bun run build:types && bun run build:maps",
     "build:clean": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build:esm": "bun build src/index.ts --format=esm --target=browser --external=react --sourcemap=linked --outdir=dist",
     "build:cjs": "bun build src/index.ts --format=cjs --target=browser --external=react --sourcemap=linked --outdir=dist --entry-naming=[name].cjs",
     "build:types": "bunx tsc -p tsconfig.build.json && bun -e \"require('node:fs').copyFileSync('dist/index.d.ts', 'dist/index.d.cts')\"",
+    "build:maps": "bun -e \"const fs=require('node:fs');for(const f of['dist/index.js.map','dist/index.cjs.map']){const m=JSON.parse(fs.readFileSync(f,'utf8'));m.sources=m.sources.map(s=>s.split(String.fromCharCode(92)).join('/'));fs.writeFileSync(f,JSON.stringify(m));}\"",
     "dev": "bun build src/index.ts --format=esm --target=browser --external=react --sourcemap=linked --outdir=dist --watch",
-    "test": "bun test test/index.test.ts",
-    "test:dist": "bun test test/dist/runtime.test.ts && bunx tsc -p tsconfig.verify.json",
+    "test": "bun test ./test/index.test.ts",
+    "test:dist": "bun test ./test/dist/runtime.test.ts && bunx tsc -p test/dist/tsconfig.nodenext.json && bunx tsc -p test/dist/tsconfig.cjs-verbatim.json && bunx tsc -p test/dist/tsconfig.bundler.json && bunx tsc -p test/dist/tsconfig.runtime.json && node ./test/dist/verify-node.mjs",
     "typecheck": "bunx tsc --noEmit",
     "check": "bunx biome check .",
     "format": "bunx biome check --write .",

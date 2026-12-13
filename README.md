@@ -53,6 +53,12 @@ const rootElement = document.getElementById('root');
 createRoot(rootElement).render(<App />);
 ```
 
+For CommonJS consumers using `require()`:
+
+```js
+const { default: useLocalStorage } = require('react-use-localstorage');
+```
+
 ### Note for SSR (server-side rendering)
 
 If you are using Gatsby or other SSR frameworks, such as Next.js, refer to [this workaround](https://github.com/dance2die/react-use-localstorage/issues/24#issuecomment-581479939) by @hencatsmith.
@@ -93,7 +99,8 @@ Prerequisites: [Bun](https://bun.sh/)
 4.0.0
 
 - **Breaking packaging changes:** Dropped legacy `umd:main` bundle and ES5 target (now ES2022); added dual ESM (`dist/index.js`, `dist/index.d.ts`) and CommonJS (`dist/index.cjs`, `dist/index.d.cts`) `exports` map (fixing `main` previously pointing to `.esm.js`).
-- **Runtime API unchanged:** `useLocalStorage(key, initialValue)` signature, behavior, zero runtime dependencies, and `peerDependencies: { "react": ">=16.8.1" }` remain unchanged.
+- **Hook fixes & behavior:** Preserved empty string `""` values via nullish coalescing (`??`), fixed stale `key`/`initialValue` closures in the `storage` listener, added cross-tab `localStorage.clear()` (`event.key === null`) handling, ignored non-`localStorage` (`sessionStorage`) storage events, wrote `localStorage` before updating React state inside a key-memoized `setItem`, and emitted `import type { Dispatch }` for TS 3.8+ declaration compatibility.
+- **Runtime API unchanged:** `useLocalStorage(key, initialValue)` signature, zero runtime dependencies, and `peerDependencies: { "react": ">=16.8.1" }` remain unchanged.
 - **Tooling & CI:** Migrated dev toolchain from `tsdx` / Yarn v1 / Prettier / Husky to Bun (`bun.lock`, `bun build`, `bun test`), TypeScript 7, Biome, `happy-dom`, and `@testing-library/react`; added GitHub Actions CI and grouped Dependabot updates.
 
 3.4.0

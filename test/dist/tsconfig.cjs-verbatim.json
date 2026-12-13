@@ -1,12 +1,13 @@
 {
-  "include": ["test/dist/esm.mts", "test/dist/cjs.cts"],
+  "include": ["./cjs-require.cts"],
   "compilerOptions": {
     "target": "es2022",
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "verbatimModuleSyntax": true,
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true,
+    "skipLibCheck": false,
     "types": []
   }
 }

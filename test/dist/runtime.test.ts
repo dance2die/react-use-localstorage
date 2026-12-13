@@ -3,20 +3,48 @@ import { createRequire } from 'node:module';
 import { act, renderHook } from '@testing-library/react';
 import useLocalStorageEsm from 'react-use-localstorage';
 
-const require = createRequire(import.meta.url);
-const cjsMod = require('react-use-localstorage') as {
+type HookFn = typeof useLocalStorageEsm;
+
+interface CjsModuleShape {
   __esModule?: boolean;
-  default: typeof useLocalStorageEsm;
-};
+  default: HookFn;
+}
+
+function assertCjsModule(mod: unknown): CjsModuleShape {
+  if (
+    typeof mod !== 'object' ||
+    mod === null ||
+    !('default' in mod) ||
+    typeof (mod as { default: unknown }).default !== 'function'
+  ) {
+    throw new Error('Expected CJS module with callable default export');
+  }
+  return mod as CjsModuleShape;
+}
+
+const require = createRequire(import.meta.url);
+const cjsRaw: unknown = require('react-use-localstorage');
+const cjsMod = assertCjsModule(cjsRaw);
 
 describe('built package exports', () => {
-  it('exposes valid ESM and CJS module exports', () => {
+  it('resolves distinct ESM and CJS entrypoints', () => {
+    const esmPath = import.meta
+      .resolve('react-use-localstorage')
+      .replace(/\\/g, '/');
+    const cjsPath = require
+      .resolve('react-use-localstorage')
+      .replace(/\\/g, '/');
+
+    expect(esmPath.endsWith('/dist/index.js')).toBe(true);
+    expect(cjsPath.endsWith('/dist/index.cjs')).toBe(true);
     expect(typeof useLocalStorageEsm).toBe('function');
     expect(cjsMod.__esModule).toBe(true);
+    expect(Object.keys(cjsMod)).toEqual(['default']);
     expect(typeof cjsMod.default).toBe('function');
+    expect(useLocalStorageEsm).not.toBe(cjsMod.default);
   });
 
-  const targets: Array<[string, typeof useLocalStorageEsm]> = [
+  const targets: Array<[string, HookFn]> = [
     ['ESM (dist/index.js)', useLocalStorageEsm],
     ['CJS (dist/index.cjs)', cjsMod.default],
   ];
@@ -25,17 +53,15 @@ describe('built package exports', () => {
     describe(label, () => {
       const KEY = 'dist-key';
 
-      it('returns initial value and reads pre-existing localStorage value', () => {
-        const { result: initialResult } = renderHook(() =>
-          useLocalStorage(KEY, 'initial')
-        );
-        expect(initialResult.current[0]).toBe('initial');
+      it('returns initial value when localStorage is empty', () => {
+        const { result } = renderHook(() => useLocalStorage(KEY, 'initial'));
+        expect(result.current[0]).toBe('initial');
+      });
 
+      it('reads pre-existing localStorage value on mount', () => {
         localStorage.setItem(KEY, 'persisted');
-        const { result: persistedResult } = renderHook(() =>
-          useLocalStorage(KEY, 'initial')
-        );
-        expect(persistedResult.current[0]).toBe('persisted');
+        const { result } = renderHook(() => useLocalStorage(KEY, 'initial'));
+        expect(result.current[0]).toBe('persisted');
       });
 
       it('updates state and localStorage via setValue', () => {
@@ -58,6 +84,7 @@ describe('built package exports', () => {
             new StorageEvent('storage', {
               key: KEY,
               newValue: 'synced',
+              storageArea: window.localStorage,
             })
           );
         });

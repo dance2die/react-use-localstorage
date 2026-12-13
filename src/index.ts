@@ -1,33 +1,42 @@
-import { type Dispatch, useCallback, useEffect, useState } from 'react';
+import type { Dispatch } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 export default function useLocalStorage(
   key: string,
   initialValue: string = ''
 ): [string, Dispatch<string>] {
   const [value, setValue] = useState(
-    () => window.localStorage.getItem(key) || initialValue
+    () => window.localStorage.getItem(key) ?? initialValue
   );
 
-  const setItem = (newValue: string) => {
-    setValue(newValue);
-    window.localStorage.setItem(key, newValue);
-  };
+  const setItem = useCallback(
+    (newValue: string) => {
+      window.localStorage.setItem(key, newValue);
+      setValue(newValue);
+    },
+    [key]
+  );
 
   useEffect(() => {
-    const newValue = window.localStorage.getItem(key);
+    const newValue = window.localStorage.getItem(key) ?? initialValue;
     if (value !== newValue) {
-      setValue(newValue || initialValue);
+      setValue(newValue);
     }
   });
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: preserve existing hook behavior
   const handleStorage = useCallback(
     (event: StorageEvent) => {
-      if (event.key === key && event.newValue !== value) {
-        setValue(event.newValue || initialValue);
+      if (event.storageArea && event.storageArea !== window.localStorage) {
+        return;
+      }
+      if (event.key === null || event.key === key) {
+        const nextValue = event.newValue ?? initialValue;
+        if (nextValue !== value) {
+          setValue(nextValue);
+        }
       }
     },
-    [value]
+    [key, initialValue, value]
   );
 
   useEffect(() => {
