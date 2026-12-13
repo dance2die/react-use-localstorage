@@ -1,4 +1,4 @@
-import { Dispatch, useCallback, useEffect, useState } from 'react';
+import { type Dispatch, useCallback, useEffect, useState } from 'react';
 
 export default function useLocalStorage(
   key: string,
@@ -20,6 +20,7 @@ export default function useLocalStorage(
     }
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: preserve existing hook behavior
   const handleStorage = useCallback(
     (event: StorageEvent) => {
       if (event.key === key && event.newValue !== value) {

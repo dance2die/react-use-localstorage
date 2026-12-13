@@ -1,33 +1,11 @@
-class LocalStorageMock {
-  store: any;
-  length: number;
-  constructor() {
-    this.store = {};
-    this.length = 0;
-  }
+import { afterEach } from 'bun:test';
+import { GlobalRegistrator } from '@happy-dom/global-registrator';
 
-  clear() {
-    this.store = {};
-    this.length = 0;
-  }
+GlobalRegistrator.register();
 
-  getItem(key: string) {
-    return this.store[key] || null;
-  }
+const { cleanup } = await import('@testing-library/react');
 
-  key(key: number) {
-    return Object.keys(this.store)[key] || null;
-  }
-
-  setItem(key: string, value: string) {
-    this.store[key] = value.toString();
-    this.length = Object.keys(this.store).length;
-  }
-
-  removeItem(key: string) {
-    delete this.store[key];
-    this.length = Object.keys(this.store).length;
-  }
-}
-
-localStorage = new LocalStorageMock();
+afterEach(() => {
+  cleanup();
+  window.localStorage.clear();
+});

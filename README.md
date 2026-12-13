@@ -96,7 +96,6 @@ Decided to go with @TheAifam5 the following breaking change as the type is deriv
 
 - Breadking change: `setIteme` type is changed from `(item: string) => void` () to `React.Dispatch<string>`
 - Updated infrastructure by @TheAifam5 🙏 in [PR #13](https://github.com/dance2die/react-use-localstorage/pull/13)
-
   - Dropped babel in favor of `tsc` + `uglifyjs`
   - Replaced npm with yarn
   - Added husky for pre-commit git hooks

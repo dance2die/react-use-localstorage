@@ -1,4 +1,5 @@
-import { renderHook, act } from '@testing-library/react-hooks';
+import { describe, expect, it } from 'bun:test';
+import { act, renderHook } from '@testing-library/react';
 import useLocalStorage from '../src/index';
 
 describe('useLocalStorage', (): void => {
@@ -44,5 +45,21 @@ describe('useLocalStorage', (): void => {
     });
 
     expect(localStorage.getItem(KEY)).toBe(VALUE.CHANGED);
+  });
+
+  it('Syncs `value` when a `storage` event fires for the same key', () => {
+    const { result } = renderHook(() => useLocalStorage(KEY, VALUE.INITIAL));
+
+    act(() => {
+      localStorage.setItem(KEY, VALUE.CHANGED);
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: KEY,
+          newValue: VALUE.CHANGED,
+        })
+      );
+    });
+
+    expect(result.current[0]).toBe(VALUE.CHANGED);
   });
 });
