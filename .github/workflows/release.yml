@@ -1,0 +1,82 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Test, Build & Publish to npm
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.10"
+
+      # Do NOT set `registry-url` or `NODE_AUTH_TOKEN` when using npm OIDC Trusted Publishing:
+      # actions/setup-node@v7 writes `_authToken=${NODE_AUTH_TOKEN}` into .npmrc when `registry-url`
+      # is set, which causes npm to fail with "Failed to replace env in config: ${NODE_AUTH_TOKEN}".
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Lint and format check
+        run: bun run check
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Run tests
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+
+      - name: Verify built package (ESM, CJS, types, Node, tarball)
+        run: bun run test:dist
+
+      - name: Verify release tag matches package.json version
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          TAG_VERSION="${RELEASE_TAG#v}"
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+            echo "Error: Release tag '$RELEASE_TAG' ($TAG_VERSION) does not match package.json version ($PKG_VERSION)."
+            exit 1
+          fi
+
+      - name: Dry-run publish with OIDC check (workflow_dispatch)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          npm version "${PKG_VERSION}-dryrun.0" --no-git-tag-version --allow-same-version
+          npm publish --provenance --access public --tag dry-run --dry-run --ignore-scripts --loglevel verbose
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        if: github.event_name == 'release'
+        env:
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          PKG_VERSION="$(node -p "require('./package.json').version")"
+          if [ "$IS_PRERELEASE" = "true" ] || [[ "$PKG_VERSION" == *-* ]]; then
+            npm publish --provenance --access public --tag next --ignore-scripts
+          else
+            npm publish --provenance --access public --ignore-scripts
+          fi
